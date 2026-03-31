@@ -56,10 +56,29 @@ if { [info exists ::env(DESIGN_REPAIR_BUFFER_GAIN)] } {
 log_cmd repair_design {*}$arg_list
 
 if { $::env(DESIGN_REPAIR_TIE_FANOUT) } {
-    # repair tie lo fanout
-    repair_tie_fanout -verbose -separation $::env(DESIGN_REPAIR_TIE_SEPARATION) $::env(SYNTH_TIELO_CELL)
-    # repair tie hi fanout
-    repair_tie_fanout -verbose -separation $::env(DESIGN_REPAIR_TIE_SEPARATION) $::env(SYNTH_TIEHI_CELL)
+    set have_tielo [expr {[info exists ::env(SYNTH_TIELO_PORT)] && $::env(SYNTH_TIELO_PORT) ne ""}]
+    set have_tiehi [expr {[info exists ::env(SYNTH_TIEHI_PORT)] && $::env(SYNTH_TIEHI_PORT) ne ""}]
+    if(!$have_tielo && !$have_tiehi){
+       puts "No TIEHI/LO PORT  Defined , Skipping Repair ."
+    }
+    else{
+        #repair tie lo fanout
+	if($have_tielo){
+    	   repair_tie_fanout -verbose -separation $::env(DESIGN_REPAIR_TIE_SEPARATION) $::env(SYNTH_TIELO_CELL)
+        }
+	else
+	{
+		puts "No TieLO PORT Defined "
+	}
+        # repair tie hi fanout
+	if($have_tielo){
+		repair_tie_fanout -verbose -separation $::env(DESIGN_REPAIR_TIE_SEPARATION) $::env(SYNTH_TIEHI_CELL)
+        }
+	else
+	{
+		puts "No TieLO PORT Defined "
+	}
+    }
 }
 
 report_floating_nets -verbose
