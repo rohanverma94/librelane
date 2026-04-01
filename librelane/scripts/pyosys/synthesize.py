@@ -468,16 +468,18 @@ def synthesize(
         )
 
         if value := config.get("SYNTH_TIE_UNDEFINED"):
-            flag = "-zero" if value == "low" else "-one"
-            d.run_pass("setundef", flag)
+            if config["SYNTH_TIEHI_CELL"] and config["SYNTH_TIELO_CELL"]:
+                flag = "-zero" if value == "low" else "-one"
+                d.run_pass("setundef", flag)
 
-        d.run_pass(
-            "hilomap",
-            "-hicell",
-            *config["SYNTH_TIEHI_CELL"].split("/"),
-            "-locell",
-            *config["SYNTH_TIELO_CELL"].split("/"),
-        )
+        if config["SYNTH_TIEHI_CELL"] and config["SYNTH_TIELO_CELL"]:
+            d.run_pass(
+                "hilomap",
+                "-hicell",
+                *config["SYNTH_TIEHI_CELL"].split("/"),
+                "-locell",
+                *config["SYNTH_TIELO_CELL"].split("/"),
+            )
 
         if config["SYNTH_SPLITNETS"]:
             d.run_pass("splitnets")
