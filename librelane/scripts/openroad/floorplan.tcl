@@ -111,8 +111,13 @@ append_if_exists_argument arg_list FP_FLIP_SITES -flip_sites
 
 log_cmd initialize_floorplan {*}$arg_list
 
-insert_tiecells $::env(SYNTH_TIELO_CELL) -prefix "TIE_ZERO_"
-insert_tiecells $::env(SYNTH_TIEHI_CELL) -prefix "TIE_ONE_"
+if { $::env(SYNTH_TIELO_CELL) ne "" } {
+        insert_tiecells $::env(SYNTH_TIELO_CELL) -prefix "TIE_ZERO_"
+}
+
+if { $::env(SYNTH_TIEHI_CELL) ne "" } {
+        insert_tiecells $::env(SYNTH_TIEHI_CELL) -prefix "TIE_ONE_"
+}
 
 if { [info exists ::env(PL_SOFT_OBSTRUCTIONS)] } {
     foreach obstruction $::env(PL_SOFT_OBSTRUCTIONS) {
